@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nüwa Danza Aérea — Simulador Financiero Dinámico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tipografía Oficial Brandbook Nüwa: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        nuwa: {
+                            plum: '#600744',      // Primario profundo
+                            navy: '#2C436B',      // Primario azul marino
+                            terracotta: '#7D4045',// Secundario cálido
+                            rose: '#C19393',      // Secundario rosa viejo
+                            slate: '#48596D',     // Secundario pizarra
+                            steel: '#8294AF',     // Secundario azul acero
+                            teal: '#5F7884',      // Secundario gris azulado
+                            mist: '#8AEB5',       // Acento suave
+                            sand: '#D7CDC1',      // Arena cálida
+                            cream: '#E3DAC7',     // Crema fondo suave
+                            ivory: '#F6F2EA',     // Fondo general luminoso
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #F6F2EA;
+            color: #2C436B;
+        }
+        /* Estilo personalizado para sliders según paleta Nüwa */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #D7CDC1;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #600744;
+            border: 3px solid #F6F2EA;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(96, 7, 68, 0.35);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #7D4045;
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #D7CDC1;
+            border-radius: 999px;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #600744;
+            border: 3px solid #F6F2EA;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(96, 7, 68, 0.35);
+        }
+        /* Patrón sutil inspirado en la modulación del Brandbook (pág. 11) */
+        .nuwa-pattern-bg {
+            background-image: radial-gradient(circle at 100% 0%, rgba(193, 147, 147, 0.16) 0%, transparent 45%),
+                              radial-gradient(circle at 0% 100%, rgba(130, 148, 175, 0.16) 0%, transparent 45%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#C19393]/40 selection:text-[#600744] nuwa-pattern-bg min-h-screen">
+
+    <!-- ENCABEZADO CORPORATIVO NÜWA DANZA AÉREA -->
+    <header class="bg-[#2C436B] text-[#E3DAC7] border-b border-[#48596D] relative overflow-hidden">
+        <!-- Elementos gráficos curvos extraídos del manual de marca -->
+        <svg class="absolute right-0 top-0 h-full w-72 opacity-15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+            <path d="M180 -20 C110 20, 110 120, 180 160" stroke="#C19393" stroke-width="18" stroke-linecap="round"/>
+            <path d="M140 20 C80 60, 80 150, 140 190" stroke="#E3DAC7" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="155" cy="45" r="8" fill="#C19393"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                
+                <!-- Identificador Tipográfico Oficial Nüwa -->
+                <div>
+                    <p class="text-[11px] font-bold tracking-[0.28em] uppercase text-[#C19393] mb-1">LA MAGIA DE VOLAR</p>
+                    <div class="flex items-baseline gap-3">
+                        <span class="text-3xl sm:text-4xl font-extrabold tracking-tight lowercase text-white leading-none">nüwa</span>
+                        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-[#E3DAC7]">• DANZA AÉREA •</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#8294AF] mt-1.5 font-medium">Simulador Financiero Dinámico — Cálculo de Punto de Equilibrio y Meta de Utilidad</p>
+                </div>
+
+                <!-- Botón de Auto-cálculo hacia Meta -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="autoCalculateTargetPlans()" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-[#600744] hover:bg-[#7D4045] text-white shadow-lg border border-[#C19393]/40 flex items-center gap-2">
+                        <span>Calcular planes para mi meta</span>
+                    </button>
+                    <button onclick="autoCalculateBreakevenPlans()" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-[#48596D]/70 hover:bg-[#48596D] text-[#E3DAC7] border border-[#8294AF]/30">
+                        Ajustar a Punto de Equilibrio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- TARJETAS KPI SUPERIORES -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Utilidad Neta Actual vs Deseada -->
+            <div id="card-profit" class="bg-white rounded-2xl p-5 border-2 border-[#600744]/20 shadow-sm transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#48596D]">Utilidad Neta Proyectada</span>
+                    <span id="badge-goal" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#600744]/10 text-[#600744]">Meta</span>
+                </div>
+                <div id="kpi-profit" class="text-2xl sm:text-3xl font-extrabold text-[#600744] tracking-tight">$10.000.000</div>
+                <p id="kpi-profit-sub" class="text-xs text-[#5F7884] mt-1.5 font-medium">Meta deseada: $10.000.000</p>
+            </div>
+
+            <!-- Planes Mínimos para Punto de Equilibrio -->
+            <div class="bg-white rounded-2xl p-5 border-2 border-[#2C436B]/25 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#48596D]">Punto de Equilibrio ($0)</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2C436B]/10 text-[#2C436B]">Mínimo vital</span>
+                </div>
+                <div id="kpi-breakeven-plans" class="text-2xl sm:text-3xl font-extrabold text-[#2C436B] tracking-tight">84 planes</div>
+                <p id="kpi-breakeven-sub" class="text-xs text-[#5F7884] mt-1.5 font-medium">42 Piso | 28 Aéreas 1h | 14 Aéreas 1.5h</p>
+            </div>
+
+            <!-- Planes Mínimos para Alcanzar tu Utilidad Deseada -->
+            <div class="bg-white rounded-2xl p-5 border border-[#D7CDC1] shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#48596D]">Planes para tu Meta</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#7D4045]/10 text-[#7D4045]">Objetivo</span>
+                </div>
+                <div id="kpi-target-plans" class="text-2xl sm:text-3xl font-extrabold text-[#7D4045] tracking-tight">147 planes</div>
+                <p id="kpi-target-plans-sub" class="text-xs text-[#5F7884] mt-1.5 font-medium">74 Piso | 49 Aéreas 1h | 24 Aéreas 1.5h</p>
+            </div>
+
+            <!-- Facturación y Costos -->
+            <div class="bg-white rounded-2xl p-5 border border-[#D7CDC1] shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#48596D]">Facturación Simulada</span>
+                    <span id="kpi-occupancy-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#8294AF]/20 text-[#2C436B]">56% ocupación</span>
+                </div>
+                <div id="kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-[#2C436B] tracking-tight">$24.760.000</div>
+                <p id="kpi-costs-sub" class="text-xs text-[#5F7884] mt-1.5 font-medium">Costos totales: $14.770.000</p>
+            </div>
+        </section>
+
+        <!-- PANEL PRINCIPAL: CONTROLES + GRÁFICOS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- COLUMNA IZQUIERDA: CONTROLES INTERACTIVOS (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6 space-y-5">
+                <div class="border-b border-[#E3DAC7] pb-4 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#2C436B] uppercase tracking-wide">Parámetros del Estudio</h2>
+                        <p class="text-xs text-[#5F7884] mt-0.5">Ingresa tu arriendo y la utilidad libre que deseas ganar</p>
+                    </div>
+                    <button onclick="resetDefault()" class="text-xs font-bold text-[#600744] hover:text-[#7D4045] underline underline-offset-4">
+                        Restaurar
+                    </button>
+                </div>
+
+                <!-- Inputs Numéricos Directos: Arriendo y Utilidad Deseada -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F6F2EA] p-4 rounded-xl border border-[#D7CDC1]">
+                    <div>
+                        <label for="num-rent" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#2C436B] mb-1">Arriendo Mensual (COP)</label>
+                        <input type="number" id="num-rent" step="100000" min="0" value="7000000"
+                            class="w-full px-3 py-2 rounded-lg border border-[#8294AF] bg-white text-sm font-extrabold text-[#2C436B] focus:outline-none focus:border-[#600744]">
+                    </div>
+                    <div>
+                        <label for="num-target-profit" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#600744] mb-1">Utilidad Libre Deseada</label>
+                        <input type="number" id="num-target-profit" step="500000" min="0" value="10000000"
+                            class="w-full px-3 py-2 rounded-lg border border-[#600744]/50 bg-white text-sm font-extrabold text-[#600744] focus:outline-none focus:border-[#600744]">
+                    </div>
+                </div>
+
+                <!-- Control: Horas semanales -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="input-hours" class="text-xs font-bold text-[#2C436B]">Horas de clase / semana <span class="font-normal text-[#5F7884]">($55k/h)</span></label>
+                        <span id="val-hours" class="text-sm font-extrabold text-[#2C436B] bg-[#E3DAC7]/60 px-2.5 py-0.5 rounded-lg">28 hrs/sem</span>
+                    </div>
+                    <input type="range" id="input-hours" min="6" max="50" step="1" value="28">
+                    <div class="flex justify-between text-[11px] text-[#5F7884]">
+                        <span>6 hrs</span>
+                        <span id="monthly-instructor-cost" class="font-semibold text-[#7D4045]">Nómina: $6.668.200/mes</span>
+                        <span>50 hrs</span>
+                    </div>
+                </div>
+
+                <!-- Bloque de Planes Activos -->
+                <div class="bg-[#F6F2EA] rounded-xl p-4 border border-[#D7CDC1] space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#600744]">Simular Cantidad de Planes (4 clases/mes)</span>
+                    </div>
+
+                    <!-- Plan Piso / Baile -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label for="input-floor" class="text-xs font-bold text-[#2C436B]">Piso / Baile <span class="text-[#5F7884] font-medium">($110.000)</span></label>
+                            <span id="val-floor" class="text-xs font-extrabold text-white bg-[#2C436B] px-2.5 py-0.5 rounded-md">78 planes</span>
+                        </div>
+                        <input type="range" id="input-floor" min="0" max="180" step="1" value="78">
+                    </div>
+
+                    <!-- Plan Aéreas 1h -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label for="input-aerial1" class="text-xs font-bold text-[#2C436B]">Aéreas 1 Hora <span class="text-[#5F7884] font-medium">($180.000)</span></label>
+                            <span id="val-aerial1" class="text-xs font-extrabold text-white bg-[#600744] px-2.5 py-0.5 rounded-md">52 planes</span>
+                        </div>
+                        <input type="range" id="input-aerial1" min="0" max="120" step="1" value="52">
+                    </div>
+
+                    <!-- Plan Aéreas 1.5h -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label for="input-aerial15" class="text-xs font-bold text-[#2C436B]">Aéreas 1.5 Horas <span class="text-[#5F7884] font-medium">($260.000)</span></label>
+                            <span id="val-aerial15" class="text-xs font-extrabold text-white bg-[#7D4045] px-2.5 py-0.5 rounded-md">26 planes</span>
+                        </div>
+                        <input type="range" id="input-aerial15" min="0" max="80" step="1" value="26">
+                    </div>
+                </div>
+
+                <!-- Control: Pauta Meta Ads -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="input-ads" class="text-xs font-bold text-[#2C436B]">Inversión Meta Ads (IG / WhatsApp)</label>
+                        <span id="val-ads" class="text-sm font-extrabold text-[#600744] bg-[#E3DAC7]/60 px-2.5 py-0.5 rounded-lg">$1.800.000</span>
+                    </div>
+                    <input type="range" id="input-ads" min="0" max="4000000" step="100000" value="1800000">
+                    <div class="flex justify-between text-[11px] text-[#5F7884]">
+                        <span>$0</span>
+                        <span id="ads-leads-est" class="font-semibold text-[#2C436B]">~400 chats y ~38 nuevas/mes</span>
+                        <span>$4M</span>
+                    </div>
+                </div>
+
+                <!-- Control: Gastos Fijos Adicionales -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="input-fixed" class="text-xs font-bold text-[#2C436B]">Servicios, Bookyway, Aseo y Admin</label>
+                        <span id="val-fixed" class="text-sm font-extrabold text-[#48596D] bg-[#E3DAC7]/60 px-2.5 py-0.5 rounded-lg">$1.300.000</span>
+                    </div>
+                    <input type="range" id="input-fixed" min="500000" max="3000000" step="100000" value="1300000">
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: GRÁFICOS Y DESGLOSE (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Tabla Resumen Automática: Punto de Equilibrio vs Tu Meta -->
+                <div class="bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#2C436B] uppercase tracking-wide">Desglose Automático de Planes Requeridos</h3>
+                            <p class="text-xs text-[#5F7884]">Calculado automáticamente según el arriendo, horas de clase y utilidad deseada</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b-2 border-[#D7CDC1] text-[#48596D] uppercase tracking-wider">
+                                    <th class="py-2.5 pr-3 font-extrabold">Concepto</th>
+                                    <th class="py-2.5 px-3 font-extrabold text-center bg-[#F6F2EA] rounded-tl-lg">Punto de Equilibrio ($0)</th>
+                                    <th class="py-2.5 px-3 font-extrabold text-center bg-[#600744]/10 text-[#600744] rounded-tr-lg">Para tu Utilidad Meta</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E3DAC7]">
+                                <tr>
+                                    <td class="py-3 pr-3 font-bold text-[#2C436B]">Facturación Mensual Requerida</td>
+                                    <td id="tbl-be-rev" class="py-3 px-3 text-center font-extrabold text-[#2C436B] bg-[#F6F2EA]">$16.768.200</td>
+                                    <td id="tbl-goal-rev" class="py-3 px-3 text-center font-extrabold text-[#600744] bg-[#600744]/5">$26.768.200</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-3 font-semibold text-[#48596D]">Planes Piso / Baile ($110.000)</td>
+                                    <td id="tbl-be-floor" class="py-3 px-3 text-center font-bold text-[#2C436B] bg-[#F6F2EA]">53 planes</td>
+                                    <td id="tbl-goal-floor" class="py-3 px-3 text-center font-bold text-[#600744] bg-[#600744]/5">84 planes</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-3 font-semibold text-[#48596D]">Planes Aéreas 1h ($180.000)</td>
+                                    <td id="tbl-be-a1" class="py-3 px-3 text-center font-bold text-[#2C436B] bg-[#F6F2EA]">35 planes</td>
+                                    <td id="tbl-goal-a1" class="py-3 px-3 text-center font-bold text-[#600744] bg-[#600744]/5">56 planes</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-3 font-semibold text-[#48596D]">Planes Aéreas 1.5h ($260.000)</td>
+                                    <td id="tbl-be-a15" class="py-3 px-3 text-center font-bold text-[#2C436B] bg-[#F6F2EA]">18 planes</td>
+                                    <td id="tbl-goal-a15" class="py-3 px-3 text-center font-bold text-[#600744] bg-[#600744]/5">29 planes</td>
+                                </tr>
+                                <tr class="border-t-2 border-[#D7CDC1]">
+                                    <td class="py-3 pr-3 font-extrabold text-[#2C436B]">Total Planes Activos (4 clases/mes)</td>
+                                    <td id="tbl-be-total" class="py-3 px-3 text-center font-extrabold text-[#2C436B] bg-[#F6F2EA]">106 planes</td>
+                                    <td id="tbl-goal-total" class="py-3 px-3 text-center font-extrabold text-[#600744] bg-[#600744]/5">169 planes</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-3 text-[#5F7884] italic">Alumnas físicas estimadas (si 40% toma 8 clases)</td>
+                                    <td id="tbl-be-students" class="py-2.5 px-3 text-center font-semibold text-[#5F7884] bg-[#F6F2EA]">~75 alumnas</td>
+                                    <td id="tbl-goal-students" class="py-2.5 px-3 text-center font-semibold text-[#600744] bg-[#600744]/5">~120 alumnas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gráfico 1: Curva de Crecimiento a 6 Meses -->
+                <div class="bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#2C436B] uppercase tracking-wide">Curva de Utilidad Neta (6 Meses)</h3>
+                            <p class="text-xs text-[#5F7884]">Evolución desde tus 20 alumnas actuales hasta los planes simulados</p>
+                        </div>
+                        <div id="chart-goal-pill" class="flex items-center gap-2 text-xs font-bold text-[#600744] bg-[#600744]/10 px-3 py-1.5 rounded-xl self-start">
+                            <span>Meta: $10.000.000 libres</span>
+                        </div>
+                    </div>
+                    <div class="relative h-60 sm:h-64 w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico 2 + Estructura Financiera -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Distribución de Ingresos vs Costos -->
+                    <div class="bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6">
+                        <h3 class="text-sm font-extrabold text-[#2C436B] uppercase tracking-wide mb-1">Estructura de Facturación</h3>
+                        <p class="text-xs text-[#5F7884] mb-4">Distribución de cada peso que entra al estudio</p>
+                        <div class="relative h-48 w-full">
+                            <canvas id="breakdownChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Diagnóstico Operativo en Tiempo Real -->
+                    <div class="bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#2C436B] uppercase tracking-wide mb-1">Diagnóstico Operativo</h3>
+                            <p class="text-xs text-[#5F7884] mb-4">Relación entre horas abiertas y alumnas</p>
+
+                            <div class="space-y-3 text-xs">
+                                <div class="p-3 rounded-xl bg-[#F6F2EA] border border-[#D7CDC1]">
+                                    <div class="flex justify-between font-bold text-[#2C436B] mb-1">
+                                        <span>Promedio alumnas por clase</span>
+                                        <span id="diag-avg-class" class="text-[#600744]">5.6 alumnas / hora</span>
+                                    </div>
+                                    <div class="w-full bg-[#D7CDC1] rounded-full h-2">
+                                        <div id="bar-avg-class" class="bg-[#600744] h-2 rounded-full transition-all" style="width: 55%"></div>
+                                    </div>
+                                    <p class="text-[11px] text-[#5F7884] mt-1">Mínimo rentable: 3 en piso/baile | 2 en aéreas</p>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-[#F6F2EA] border border-[#D7CDC1]">
+                                    <div class="flex justify-between font-bold text-[#2C436B] mb-1">
+                                        <span>Carga en Aéreas (Cupo máx. 8/clase)</span>
+                                        <span id="diag-aerial-load" class="text-[#7D4045]">68%</span>
+                                    </div>
+                                    <div class="w-full bg-[#D7CDC1] rounded-full h-2">
+                                        <div id="bar-aerial-load" class="bg-[#7D4045] h-2 rounded-full transition-all" style="width: 68%"></div>
+                                    </div>
+                                    <p id="diag-aerial-note" class="text-[11px] text-[#5F7884] mt-1">Requiere ~12 bloques semanales de aéreas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="alert-box" class="mt-4 p-3 rounded-xl bg-[#2C436B] text-[#E3DAC7] text-xs leading-relaxed">
+                            <strong class="text-white">Resumen:</strong> Ajusta el arriendo o la utilidad deseada arriba y pulsa <em>"Calcular planes para mi meta"</em> para ver exactamente cuántos planes necesitas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN INFERIOR: TABLA DE EQUILIBRIO POR CLASE Y ESTRATEGIA META ADS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Tabla de Mínimos por Sesión (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#D7CDC1] shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#2C436B] uppercase tracking-wide">Matemática por Sesión (Instructora $55.000/h)</h3>
+                        <p class="text-xs text-[#5F7884]">Mínimo de alumnas para pagar la instructora y aporte al arriendo</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b-2 border-[#D7CDC1] text-[#48596D] uppercase tracking-wider">
+                                <th class="py-3 pr-3 font-extrabold">Modalidad (Plan 4 clases)</th>
+                                <th class="py-3 px-2 font-extrabold">Valor / Clase</th>
+                                <th class="py-3 px-2 font-extrabold">Mínimo Abrir</th>
+                                <th class="py-3 px-2 font-extrabold">Cupo Salón</th>
+                                <th class="py-3 pl-2 font-extrabold text-right">Margen Clase Llena</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E3DAC7]">
+                            <tr class="hover:bg-[#F6F2EA]/70">
+                                <td class="py-3.5 pr-3">
+                                    <span class="font-bold text-[#2C436B] block">Piso / Mat Pilates / Flex</span>
+                                    <span class="text-[11px] text-[#5F7884]">Plan $110.000 / mes</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-bold text-[#2C436B]">$27.500</td>
+                                <td class="py-3.5 px-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-[#2C436B]/10 text-[#2C436B] font-bold">3 alumnas</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-semibold text-[#48596D]">15 alumnas</td>
+                                <td class="py-3.5 pl-2 text-right font-extrabold text-[#600744]">+$357.500</td>
+                            </tr>
+                            <tr class="hover:bg-[#F6F2EA]/70">
+                                <td class="py-3.5 pr-3">
+                                    <span class="font-bold text-[#2C436B] block">Baile / Floorwork / Heels</span>
+                                    <span class="text-[11px] text-[#5F7884]">Plan $110.000 / mes</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-bold text-[#2C436B]">$27.500</td>
+                                <td class="py-3.5 px-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-[#2C436B]/10 text-[#2C436B] font-bold">3 alumnas</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-semibold text-[#48596D]">20 alumnas</td>
+                                <td class="py-3.5 pl-2 text-right font-extrabold text-[#600744]">+$495.000</td>
+                            </tr>
+                            <tr class="hover:bg-[#F6F2EA]/70">
+                                <td class="py-3.5 pr-3">
+                                    <span class="font-bold text-[#600744] block">Aéreas 1 Hora (Aro / Bungee)</span>
+                                    <span class="text-[11px] text-[#5F7884]">Plan $180.000 / mes</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-bold text-[#600744]">$45.000</td>
+                                <td class="py-3.5 px-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-[#600744]/10 text-[#600744] font-bold">2 alumnas</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-semibold text-[#48596D]">8 alumnas</td>
+                                <td class="py-3.5 pl-2 text-right font-extrabold text-[#600744]">+$305.000</td>
+                            </tr>
+                            <tr class="hover:bg-[#F6F2EA]/70">
+                                <td class="py-3.5 pr-3">
+                                    <span class="font-bold text-[#7D4045] block">Aéreas 1.5 Horas</span>
+                                    <span class="text-[11px] text-[#5F7884]">Plan $260.000 / mes (Prof: $82.5k)</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-bold text-[#7D4045]">$65.000</td>
+                                <td class="py-3.5 px-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-[#7D4045]/10 text-[#7D4045] font-bold">2 alumnas</span>
+                                </td>
+                                <td class="py-3.5 px-2 font-semibold text-[#48596D]">8 alumnas</td>
+                                <td class="py-3.5 pl-2 text-right font-extrabold text-[#600744]">+$437.500</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plan de Pauta Meta Ads (5 cols) -->
+            <div class="lg:col-span-5 bg-[#2C436B] text-[#E3DAC7] rounded-2xl shadow-sm p-6 flex flex-col justify-between relative overflow-hidden">
+                <svg class="absolute -bottom-10 -right-10 w-44 h-44 opacity-10 pointer-events-none" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="40" stroke="#C19393" stroke-width="14"/>
+                </svg>
+
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C19393]">Estrategia de Captación</span>
+                    <h3 class="text-lg font-extrabold text-white mt-1">Pauta Recomendada en Meta Ads</h3>
+                    <p class="text-xs text-[#8294AF] mt-1">Radio 3.5 km alrededor de la sede para captación recurrente</p>
+
+                    <div class="mt-4 space-y-3 text-xs">
+                        <div class="bg-[#48596D]/40 border border-[#8294AF]/25 rounded-xl p-3.5">
+                            <div class="flex justify-between items-center font-bold text-white mb-1">
+                                <span>Etapa de Crecimiento (Meses 1–2)</span>
+                                <span class="text-[#C19393] text-sm">$1.800.000 / mes</span>
+                            </div>
+                            <p class="text-[#E3DAC7]/90 leading-relaxed">$60.000 COP/día dirigidos a WhatsApp vendiendo <strong>Clase de Prueba ($25.000)</strong> o <strong>Starter Pack 3 clases ($75.000)</strong>. Genera ~400 chats y 38–45 alumnas nuevas/mes.</p>
+                        </div>
+
+                        <div class="bg-[#48596D]/40 border border-[#8294AF]/25 rounded-xl p-3.5">
+                            <div class="flex justify-between items-center font-bold text-white mb-1">
+                                <span>Distribución 70% Piso/Baile — 30% Aéreas</span>
+                                <span class="text-[#C19393]">Mix Óptimo</span>
+                            </div>
+                            <p class="text-[#E3DAC7]/90 leading-relaxed">El 70% del presupuesto llena las clases de 15–20 cupos (donde está la mayor rentabilidad por hora), mientras el 30% en Reels de Aro/Bungee atrae tráfico al perfil.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-[#48596D] flex items-center justify-between text-xs">
+                    <span class="text-[#8294AF]">Retorno esperado en pruebas:</span>
+                    <span class="font-bold text-white">100% autofinanciada con clases de prueba</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-[#5F7884] border-t border-[#D7CDC1]/60 mt-8">
+        <p class="font-semibold text-[#2C436B]">Nüwa Danza Aérea — La Magia de Volar</p>
+        <p class="mt-1">Herramienta financiera interna • Tarifas base: Piso/Baile $110k | Aéreas 1h $180k | Aéreas 1.5h $260k | Instructora $55k/h</p>
+    </footer>
+
+    <script>
+        // Formateador de moneda colombiana (COP)
+        const formatCOP = (value) => {
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + Math.abs(Math.round(value)).toLocaleString('es-CO');
+        };
+
+        // Referencias a inputs
+        const inputs = {
+            rent: document.getElementById('num-rent'),
+            targetProfit: document.getElementById('num-target-profit'),
+            hours: document.getElementById('input-hours'),
+            floor: document.getElementById('input-floor'),
+            aerial1: document.getElementById('input-aerial1'),
+            aerial15: document.getElementById('input-aerial15'),
+            ads: document.getElementById('input-ads'),
+            fixed: document.getElementById('input-fixed'),
+        };
+
+        // Configuración de gráficos Chart.js con paleta corporativa Nüwa
+        Chart.defaults.font.family = "'Montserrat', sans-serif";
+        Chart.defaults.color = '#48596D';
+
+        const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctxGrowth, {
+            type: 'line',
+            data: {
+                labels: ['Hoy (20 alum.)', 'Mes 1', 'Mes 2', 'Mes 3', 'Mes 4', 'Mes 5', 'Mes 6'],
+                datasets: [
+                    {
+                        label: 'Utilidad Neta Proyectada',
+                        data: [],
+                        borderColor: '#600744',
+                        backgroundColor: 'rgba(96, 7, 68, 0.12)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#600744',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        fill: true,
+                        tension: 0.35
+                    },
+                    {
+                        label: 'Tu Meta de Utilidad Libre',
+                        data: [10000000, 10000000, 10000000, 10000000, 10000000, 10000000, 10000000],
+                        borderColor: '#2C436B',
+                        borderDash: [6, 6],
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: false
+                    },
+                    {
+                        label: 'Punto de Equilibrio ($0)',
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        borderColor: '#8294AF',
+                        borderDash: [3, 3],
+                        borderWidth: 1.5,
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 16,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#2C436B',
+                        titleColor: '#E3DAC7',
+                        bodyColor: '#FFFFFF',
+                        padding: 12,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: (context) => `${context.dataset.label}: ${formatCOP(context.parsed.y)}`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(215, 205, 193, 0.45)' },
+                        ticks: {
+                            font: { size: 11, weight: '600' },
+                            callback: (value) => '$' + (value / 1000000).toFixed(0) + 'M'
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        const ctxBreakdown = document.getElementById('breakdownChart').getContext('2d');
+        const breakdownChart = new Chart(ctxBreakdown, {
+            type: 'doughnut',
+            data: {
+                labels: ['Utilidad Libre', 'Arriendo + Fijos', 'Instructoras', 'Meta Ads'],
+                datasets: [{
+                    data: [10000000, 8300000, 6668200, 1800000],
+                    backgroundColor: [
+                        '#600744', // Ciruela Nüwa (Utilidad)
+                        '#2C436B', // Azul Marino Nüwa (Arriendo + Fijos)
+                        '#7D4045', // Terracota Nüwa (Instructoras)
+                        '#C19393'  // Rosa Viejo Nüwa (Pauta)
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 12,
+                            font: { size: 10, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#2C436B',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (context) => ` ${context.label}: ${formatCOP(context.parsed)}`
+                        }
+                    }
+                }
+            }
+        });
+
+        // Calcula la combinación óptima de planes dada una facturación requerida (proporción 50% piso, 33% aéreas 1h, 17% aéreas 1.5h)
+        function calculatePlanMix(requiredRevenue) {
+            if (requiredRevenue <= 0) {
+                return { floor: 0, a1: 0, a15: 0, total: 0, uniqueStudents: 0 };
+            }
+            // Ticket ponderado con mix 50% Piso ($110k) + 33.3% Aéreas 1h ($180k) + 16.7% Aéreas 1.5h ($260k) = $158.333
+            const weightedTicket = (0.50 * 110000) + (0.3333 * 180000) + (0.1667 * 260000);
+            const totalPlans = Math.ceil(requiredRevenue / weightedTicket);
+            const floor = Math.round(totalPlans * 0.50);
+            const a1 = Math.round(totalPlans * 0.3333);
+            const a15 = Math.max(0, totalPlans - floor - a1);
+            const realTotal = floor + a1 + a15;
+            const uniqueStudents = Math.round(realTotal * 0.71);
+            return { floor, a1, a15, total: realTotal, uniqueStudents };
+        }
+
+        function updateDashboard() {
+            const rent = Math.max(0, Number(inputs.rent.value) || 0);
+            const targetProfit = Math.max(0, Number(inputs.targetProfit.value) || 0);
+            const weeklyHours = Number(inputs.hours.value);
+            const floorPlans = Number(inputs.floor.value);
+            const aerial1Plans = Number(inputs.aerial1.value);
+            const aerial15Plans = Number(inputs.aerial15.value);
+            const ads = Number(inputs.ads.value);
+            const fixed = Number(inputs.fixed.value);
+
+            // Actualizar etiquetas de controles
+            document.getElementById('val-hours').textContent = `${weeklyHours} hrs/sem`;
+            document.getElementById('val-floor').textContent = `${floorPlans} planes`;
+            document.getElementById('val-aerial1').textContent = `${aerial1Plans} planes`;
+            document.getElementById('val-aerial15').textContent = `${aerial15Plans} planes`;
+            document.getElementById('val-ads').textContent = formatCOP(ads);
+            document.getElementById('val-fixed').textContent = formatCOP(fixed);
+
+            // Cálculos financieros base
+            const monthlyHours = weeklyHours * 4.33;
+            const instructorCost = monthlyHours * 55000;
+            document.getElementById('monthly-instructor-cost').textContent = `Nómina: ${formatCOP(instructorCost)}/mes`;
+
+            const estLeads = Math.round(ads / 4500);
+            const estNewStudents = Math.round(estLeads * 0.20 * 0.48);
+            document.getElementById('ads-leads-est').textContent = `~${estLeads} chats y ~${estNewStudents} nuevas/mes`;
+
+            const totalRevenue = (floorPlans * 110000) + (aerial1Plans * 180000) + (aerial15Plans * 260000);
+            const totalCosts = rent + fixed + instructorCost + ads;
+            const netProfit = totalRevenue - totalCosts;
+
+            // Cálculo automático de Punto de Equilibrio ($0) y Meta Deseada
+            const breakevenMix = calculatePlanMix(totalCosts);
+            const goalRevenueNeeded = totalCosts + targetProfit;
+            const goalMix = calculatePlanMix(goalRevenueNeeded);
+
+            // Actualizar Tarjetas KPI
+            const profitEl = document.getElementById('kpi-profit');
+            const badgeEl = document.getElementById('badge-goal');
+            const cardProfitEl = document.getElementById('card-profit');
+
+            profitEl.textContent = formatCOP(netProfit);
+            document.getElementById('kpi-profit-sub').textContent = `Meta deseada: ${formatCOP(targetProfit)}`;
+            document.getElementById('chart-goal-pill').innerHTML = `<span>Meta: ${formatCOP(targetProfit)} libres</span>`;
+
+            if (netProfit >= targetProfit) {
+                profitEl.className = 'text-2xl sm:text-3xl font-extrabold text-[#600744] tracking-tight';
+                badgeEl.textContent = '¡Meta Alcanzada!';
+                badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#600744] text-white';
+                cardProfitEl.className = 'bg-white rounded-2xl p-5 border-2 border-[#600744] shadow-md transition-all';
+            } else if (netProfit >= 0) {
+                profitEl.className = 'text-2xl sm:text-3xl font-extrabold text-[#2C436B] tracking-tight';
+                badgeEl.textContent = 'En positivo';
+                badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2C436B]/15 text-[#2C436B]';
+                cardProfitEl.className = 'bg-white rounded-2xl p-5 border border-[#D7CDC1] shadow-sm transition-all';
+            } else {
+                profitEl.className = 'text-2xl sm:text-3xl font-extrabold text-[#7D4045] tracking-tight';
+                badgeEl.textContent = 'Déficit caja';
+                badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#7D4045]/15 text-[#7D4045]';
+                cardProfitEl.className = 'bg-white rounded-2xl p-5 border-2 border-[#7D4045]/50 shadow-sm transition-all';
+            }
+
+            // KPI Punto de Equilibrio
+            document.getElementById('kpi-breakeven-plans').textContent = `${breakevenMix.total} planes`;
+            document.getElementById('kpi-breakeven-sub').textContent = `${breakevenMix.floor} Piso | ${breakevenMix.a1} Aéreas 1h | ${breakevenMix.a15} Aéreas 1.5h`;
+
+            // KPI Planes para Meta
+            document.getElementById('kpi-target-plans').textContent = `${goalMix.total} planes`;
+            document.getElementById('kpi-target-plans-sub').textContent = `${goalMix.floor} Piso | ${goalMix.a1} Aéreas 1h | ${goalMix.a15} Aéreas 1.5h`;
+
+            // KPI Facturación
+            document.getElementById('kpi-revenue').textContent = formatCOP(totalRevenue);
+            document.getElementById('kpi-costs-sub').textContent = `Costos totales: ${formatCOP(totalCosts)}`;
+
+            // Actualizar Tabla Comparativa Automática
+            document.getElementById('tbl-be-rev').textContent = formatCOP(totalCosts);
+            document.getElementById('tbl-goal-rev').textContent = formatCOP(goalRevenueNeeded);
+
+            document.getElementById('tbl-be-floor').textContent = `${breakevenMix.floor} planes`;
+            document.getElementById('tbl-goal-floor').textContent = `${goalMix.floor} planes`;
+
+            document.getElementById('tbl-be-a1').textContent = `${breakevenMix.a1} planes`;
+            document.getElementById('tbl-goal-a1').textContent = `${goalMix.a1} planes`;
+
+            document.getElementById('tbl-be-a15').textContent = `${breakevenMix.a15} planes`;
+            document.getElementById('tbl-goal-a15').textContent = `${goalMix.a15} planes`;
+
+            document.getElementById('tbl-be-total').textContent = `${breakevenMix.total} planes`;
+            document.getElementById('tbl-goal-total').textContent = `${goalMix.total} planes`;
+
+            document.getElementById('tbl-be-students').textContent = `~${breakevenMix.uniqueStudents} alumnas`;
+            document.getElementById('tbl-goal-students').textContent = `~${goalMix.uniqueStudents} alumnas`;
+
+            // Diagnóstico de ocupación y capacidad
+            const totalPlans = floorPlans + aerial1Plans + aerial15Plans;
+            const uniqueStudentsEst = Math.round(totalPlans * 0.71);
+            const weeklyAttendances = totalPlans;
+            const avgPerClass = weeklyHours > 0 ? (weeklyAttendances / weeklyHours) : 0;
+            const totalAerialPlans = aerial1Plans + aerial15Plans;
+            const aerialHoursWeek = Math.max(1, weeklyHours * 0.42);
+            const aerialCapacityWeek = aerialHoursWeek * 8;
+            const aerialLoadPct = Math.min(100, Math.round((totalAerialPlans / aerialCapacityWeek) * 100));
+
+            const totalCapacityWeek = (weeklyHours * 0.42 * 8) + (weeklyHours * 0.58 * 16);
+            const overallOccPct = Math.min(100, Math.round((weeklyAttendances / Math.max(1, totalCapacityWeek)) * 100));
+
+            document.getElementById('kpi-occupancy-badge').textContent = `${overallOccPct}% ocupación`;
+            document.getElementById('diag-avg-class').textContent = `${avgPerClass.toFixed(1)} alumnas / clase`;
+            document.getElementById('bar-avg-class').style.width = `${Math.min(100, (avgPerClass / 12) * 100)}%`;
+
+            document.getElementById('diag-aerial-load').textContent = `${aerialLoadPct}%`;
+            document.getElementById('bar-aerial-load').style.width = `${aerialLoadPct}%`;
+            const reqAerialBlocks = Math.ceil(totalAerialPlans / 6.5);
+            document.getElementById('diag-aerial-note').textContent = `Requiere ~${reqAerialBlocks} bloques semanales de aéreas (prom. 6.5/clase)`;
+
+            // Mensaje dinámico en caja de diagnóstico
+            const alertBox = document.getElementById('alert-box');
+            if (avgPerClass < 3.0 && totalPlans > 0) {
+                alertBox.innerHTML = `<strong class="text-[#C19393]">Alerta de eficiencia:</strong> Tienes muchas horas abiertas (${weeklyHours}h/sem) para ${totalPlans} planes (${avgPerClass.toFixed(1)} alumnas/clase). Reduce horas semanales para subir ocupación y ahorrar nómina.`;
+            } else if (netProfit >= targetProfit) {
+                alertBox.innerHTML = `<strong class="text-white">¡Meta Nüwa cumplida!</strong> Con ${weeklyHours}h/sem y ${totalPlans} planes (~${uniqueStudentsEst} alumnas), cubres el arriendo de ${formatCOP(rent)}, pagas todas las instructoras y te quedan <strong>${formatCOP(netProfit)} libres</strong>.`;
+            } else {
+                const missing = targetProfit - netProfit;
+                alertBox.innerHTML = `<strong class="text-[#C19393]">Faltan ${formatCOP(missing)} para tu meta:</strong> Necesitas llegar a <strong>${goalMix.total} planes</strong> (~${goalMix.uniqueStudents} alumnas reales) o pulsar el botón superior <em>"Calcular planes para mi meta"</em>.`;
+            }
+
+            // Actualizar Gráfico de Crecimiento
+            const currentRevenue = 3600000;
+            const curveWeights = [0, 0.25, 0.55, 0.82, 1.0, 1.0, 1.0];
+            const projectedProfits = curveWeights.map((w) => {
+                const rev = currentRevenue + (totalRevenue - currentRevenue) * w;
+                const scaledCosts = rent + fixed + ads + (instructorCost * (0.45 + 0.55 * w));
+                return Math.round(rev - scaledCosts);
+            });
+
+            growthChart.data.datasets[0].data = projectedProfits;
+            growthChart.data.datasets[1].data = Array(7).fill(targetProfit);
+            growthChart.update();
+
+            // Actualizar Gráfico Dona
+            breakdownChart.data.datasets[0].data = [
+                Math.max(0, netProfit),
+                rent + fixed,
+                instructorCost,
+                ads
+            ];
+            breakdownChart.update();
+        }
+
+        // Ajusta automáticamente los sliders de planes para alcanzar la utilidad ingresada
+        function autoCalculateTargetPlans() {
+            const rent = Math.max(0, Number(inputs.rent.value) || 0);
+            const targetProfit = Math.max(0, Number(inputs.targetProfit.value) || 0);
+            const weeklyHours = Number(inputs.hours.value);
+            const ads = Number(inputs.ads.value);
+            const fixed = Number(inputs.fixed.value);
+
+            const totalCosts = rent + fixed + (weeklyHours * 4.33 * 55000) + ads;
+            const mix = calculatePlanMix(totalCosts + targetProfit);
+
+            inputs.floor.value = Math.min(180, mix.floor);
+            inputs.aerial1.value = Math.min(120, mix.a1);
+            inputs.aerial15.value = Math.min(80, mix.a15);
+            updateDashboard();
+        }
+
+        // Ajusta automáticamente los sliders de planes al punto de equilibrio ($0)
+        function autoCalculateBreakevenPlans() {
+            const rent = Math.max(0, Number(inputs.rent.value) || 0);
+            const weeklyHours = Number(inputs.hours.value);
+            const ads = Number(inputs.ads.value);
+            const fixed = Number(inputs.fixed.value);
+
+            const totalCosts = rent + fixed + (weeklyHours * 4.33 * 55000) + ads;
+            const mix = calculatePlanMix(totalCosts);
+
+            inputs.floor.value = Math.min(180, mix.floor);
+            inputs.aerial1.value = Math.min(120, mix.a1);
+            inputs.aerial15.value = Math.min(80, mix.a15);
+            updateDashboard();
+        }
+
+        function resetDefault() {
+            inputs.rent.value = 7000000;
+            inputs.targetProfit.value = 10000000;
+            inputs.hours.value = 28;
+            inputs.ads.value = 1800000;
+            inputs.fixed.value = 1300000;
+            autoCalculateTargetPlans();
+        }
+
+        // Escuchar cambios en todos los inputs
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', updateDashboard);
+        });
+
+        // Inicializar dashboard al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            autoCalculateTargetPlans();
+        });
+    </script>
+</body>
+</html>
